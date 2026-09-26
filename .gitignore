@@ -18,6 +18,7 @@ bin/gstack-global-discover
 .openclaw/
 .hermes/
 .gbrain/
+.cave/
 .context/
 extension/.auth.json
 .gstack-worktrees/
