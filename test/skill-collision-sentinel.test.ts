@@ -66,6 +66,65 @@ const KNOWN_BUILTINS: Record<string, string[]> = {
     'stats',          // Session stats
     'usage',          // API usage stats
   ],
+  'caveman-code': [
+    // Caveman Code v0.65.2. Sources (observed in the repo at
+    // github.com/JuliusBrussee/caveman-code):
+    //   packages/coding-agent/src/core/slash-commands.ts  — interactive built-ins
+    //   packages/coding-agent/src/modes/interactive/interactive-mode.ts
+    //   packages/coding-agent/commands/*.md               — bundled prompt commands
+    'act',            // Autopilot loop
+    'architect',      // Plan-then-build mode
+    'arminsayshi',    // Easter egg
+    'cave',           // Caveman-speak toggle
+    'changelog',      // Release notes
+    'checkpoint',     // Save a checkpoint
+    'checkpoints',    // List checkpoints
+    'clean',          // Bundled command: clean up code
+    'clear',          // Clear the conversation
+    'commit',         // Bundled command: write a commit
+    'compact',        // Context compaction
+    'copy',           // Copy last response
+    'cost',           // Cost display
+    'debug',          // Debug output toggle
+    'explain',        // Bundled command: explain code
+    'export',         // Export the session
+    'fix-types',      // Bundled command: fix type errors
+    'fork',           // Fork the session
+    'freeze',         // Freeze context (collides with gstack /freeze — tolerated below)
+    'goal',           // Session goal
+    'hooks',          // Hook config
+    'hotkeys',        // Key bindings
+    'import',         // Import a session
+    'log',            // Bundled command: changelog entry
+    'login',          // Provider auth
+    'logout',         // Provider sign-out
+    'mcp',            // MCP server config
+    'memory',         // Memory store
+    'migrate',        // Bundled command: migration helper
+    'model',          // Model selection
+    'name',           // Rename the session
+    'new',            // New session
+    'perf',           // Bundled command: performance pass
+    'plan',           // Plan mode
+    'plugins',        // Plugin management
+    'quit',           // Quit
+    'recipe',         // Recipes
+    'reload',         // Reload config
+    'repomap',        // Repository map
+    'resume',         // Resume a session
+    'review',         // Bundled command: code review (collides with gstack /review — tolerated below)
+    'rollback',       // Roll back to a checkpoint
+    'scoped-models',  // Per-scope model overrides
+    'sec-review',     // Bundled command: security review
+    'session',        // Session info
+    'settings',       // Settings UI
+    'share',          // Share the session
+    'skills',         // Skill list
+    'test',           // Bundled command: run tests
+    'tokens',         // Token usage
+    'tree',           // File tree
+    'watch',          // Watch mode
+  ],
   // Add codex/kiro/opencode/slate/cursor/openclaw/hermes/factory/gbrain
   // built-in lists when we encounter collisions. Claude Code is the primary
   // shadow risk because it's the biggest audience and ships the most
@@ -81,7 +140,8 @@ const KNOWN_BUILTINS: Record<string, string[]> = {
 // review.
 const KNOWN_COLLISIONS_TOLERATED: Record<string, string> = {
   // skill name → one-line justification + action plan
-  'review': 'gstack /review (pre-landing diff analysis) pre-dates the Claude Code built-in /review (Review a pull request). The gstack skill is much richer (SQL safety, LLM trust boundary, specialist dispatch). Watch for user confusion reports and consider renaming to /diff-review or /pre-land if the collision bites. TODO: track user-reported incidents in TODOS.md.',
+  'review': 'gstack /review (pre-landing diff analysis) pre-dates the Claude Code built-in /review (Review a pull request) and the bundled Caveman Code /review command. The gstack skill is much richer (SQL safety, LLM trust boundary, specialist dispatch). Watch for user confusion reports and consider renaming to /diff-review or /pre-land if the collision bites. TODO: track user-reported incidents in TODOS.md.',
+  'freeze': 'gstack /freeze restricts edits to one directory for the session; Caveman Code\'s built-in /freeze is a compaction checkpoint. Different jobs, same word. Not renaming: /freeze is unshadowed on Claude Code (the primary audience) and the caveman skill still reaches users through description matching ("restrict edits", "only edit this folder"), so only the literal /freeze slash invocation is lost there. Revisit if caveman users report typing /freeze and getting a checkpoint. TODO: track user-reported incidents in TODOS.md.',
 };
 
 // Generic-verb watchlist: skill names that are single common verbs, which

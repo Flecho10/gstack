@@ -22,6 +22,7 @@ import {
   slate,
   cursor,
   openclaw,
+  caveman,
 } from '../hosts/index';
 import { HOST_PATHS } from '../scripts/resolvers/types';
 
@@ -30,8 +31,8 @@ const ROOT = path.resolve(import.meta.dir, '..');
 // ─── hosts/index.ts ─────────────────────────────────────────
 
 describe('hosts/index.ts', () => {
-  test('ALL_HOST_CONFIGS has 10 hosts', () => {
-    expect(ALL_HOST_CONFIGS.length).toBe(10);
+  test('ALL_HOST_CONFIGS has 11 hosts', () => {
+    expect(ALL_HOST_CONFIGS.length).toBe(11);
   });
 
   test('ALL_HOST_NAMES matches config names', () => {
@@ -53,6 +54,7 @@ describe('hosts/index.ts', () => {
     expect(slate.name).toBe('slate');
     expect(cursor.name).toBe('cursor');
     expect(openclaw.name).toBe('openclaw');
+    expect(caveman.name).toBe('caveman');
   });
 
   test('getHostConfig returns correct config', () => {
@@ -74,6 +76,7 @@ describe('hosts/index.ts', () => {
   test('resolveHostArg resolves aliases', () => {
     expect(resolveHostArg('agents')).toBe('codex');
     expect(resolveHostArg('droid')).toBe('factory');
+    expect(resolveHostArg('caveman-code')).toBe('caveman');
   });
 
   test('resolveHostArg throws on unknown alias', () => {
@@ -526,6 +529,27 @@ describe('host config correctness', () => {
       expect(config.pathRewrites.length).toBeGreaterThan(0);
     }
     expect(claude.pathRewrites.length).toBe(0);
+  });
+
+  test('caveman reads global skills from the agent dir, project skills from .cave/skills', () => {
+    // Caveman's loader resolves ~/<configDir>/agent/skills for user skills and
+    // <cwd>/<configDir>/skills for project skills — the agent/ segment is not a typo.
+    expect(caveman.globalRoot).toBe('.cave/agent/skills/gstack');
+    expect(caveman.localSkillRoot).toBe('.cave/skills/gstack');
+    expect(caveman.hostSubdir).toBe('.cave');
+  });
+
+  test('caveman enforces the 1024-char description limit its loader rejects', () => {
+    expect(caveman.frontmatter.descriptionLimit).toBe(1024);
+    expect(caveman.frontmatter.descriptionLimitBehavior).toBe('error');
+  });
+
+  test('caveman rewrites Claude tool names to its lowercase tools', () => {
+    expect(caveman.toolRewrites).toBeDefined();
+    expect(caveman.toolRewrites!['use the Bash tool']).toBe('use the bash tool');
+    expect(caveman.toolRewrites!['use the Glob tool']).toBe('use the find tool');
+    // Caveman's question tool is `clarify`, not AskUserQuestion.
+    expect(caveman.toolRewrites!['AskUserQuestion']).toBe('clarify');
   });
 
   test('every host has runtimeRoot.globalSymlinks', () => {
